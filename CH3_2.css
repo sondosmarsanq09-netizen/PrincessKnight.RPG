@@ -104,7 +104,6 @@ body {
     rgba(255, 120, 60, 0.05)
   );
   box-shadow: 0 0 18px rgba(255, 175, 55, 0.55);
-  transition: left 0.05s linear;
 }
 
 /* --- LIBRARY INTERACTIVE SPOTS --- */
@@ -909,13 +908,14 @@ body {
   margin-bottom: 12px;
 }
 
+/* Wider green sweet spot (24% to 76% = 52% width) to match JS check */
 .balance-sweet-spot {
   position: absolute;
-  left: 34%;
-  width: 32%;
+  left: 24%;
+  width: 52%;
   top: 0;
   bottom: 0;
-  background: rgba(82, 183, 136, 0.3);
+  background: rgba(82, 183, 136, 0.32);
   border-left: 2px solid #52b788;
   border-right: 2px solid #52b788;
 }
