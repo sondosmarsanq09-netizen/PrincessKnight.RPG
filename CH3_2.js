@@ -142,7 +142,7 @@ let lastNoisePopAt = 0;
 function spawnNoisePop(text, loud = false) {
   if (!worldLayer || !princess) return;
   const now = performance.now();
-  if (!loud && now - lastNoisePopAt < 750) return;
+  if (!loud && now - lastNoisePopAt < 650) return;
   lastNoisePopAt = now;
 
   const pop = document.createElement('div');
@@ -166,7 +166,7 @@ const startY = Number.isFinite(carryover.pY) ? carryover.pY : 570;
 
 let pX = startX;
 let pY = startY;
-const baseSpeed = 6; // Pixels per 60fps frame (scaled by dt in gameLoop)
+const baseSpeed = 6;
 let currentArea = 'room'; // 'room' | 'hallway' | 'balcony' | 'chambers' | 'library'
 let isHiding = false;
 let noiseLevel = 0;
@@ -184,7 +184,7 @@ let caughtCount = Number.isFinite(carryover.caughtCount) ? carryover.caughtCount
 let isKingSus = Boolean(carryover.isKingSus);
 let isPanicking = false;
 let breathsNeeded = 0;
-const PANIC_PASSOUT_LIMIT = 13.5; // Generous window to press [B]
+const PANIC_PASSOUT_LIMIT = 8.5;
 let panicTimeLeft = PANIC_PASSOUT_LIMIT;
 let panicCountdownInterval = null;
 
@@ -320,9 +320,8 @@ if (isKingSus) {
 
 function getCurrentMovementSpeed() {
   if (!isPanicking) return baseSpeed;
-  // Mild slowdown during panic so movement never feels stuck
-  const slowdown = Math.min(2.2, 1.4 + (caughtCount - 1) * 0.35);
-  return Math.max(3.5, baseSpeed - slowdown);
+  const slowdown = Math.min(4.5, 2.6 + (caughtCount - 1) * 0.85);
+  return Math.max(1.3, baseSpeed - slowdown);
 }
 
 // --- WEB AUDIO SOUND EFFECTS ---
@@ -343,7 +342,7 @@ function playSoftStepSound() {
     const baseFreq = currentArea === 'hallway' ? 135 : currentArea === 'library' ? 120 : 105;
     osc.frequency.setValueAtTime(baseFreq, now);
     osc.frequency.exponentialRampToValueAtTime(48, now + 0.08);
-    gain.gain.setValueAtTime(currentArea === 'hallway' || currentArea === 'library' ? 0.055 : 0.035, now);
+    gain.gain.setValueAtTime(currentArea === 'hallway' || currentArea === 'library' ? 0.065 : 0.04, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -362,7 +361,7 @@ function playKnightFootstepSound() {
     osc1.type = 'triangle';
     osc1.frequency.setValueAtTime(78, now);
     osc1.frequency.exponentialRampToValueAtTime(28, now + 0.18);
-    gain1.gain.setValueAtTime(0.2, now);
+    gain1.gain.setValueAtTime(0.24, now);
     gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
     osc1.connect(gain1);
     gain1.connect(ctx.destination);
@@ -374,7 +373,7 @@ function playKnightFootstepSound() {
     osc2.type = 'sine';
     osc2.frequency.setValueAtTime(620, now + 0.04);
     osc2.frequency.exponentialRampToValueAtTime(340, now + 0.14);
-    gain2.gain.setValueAtTime(0.045, now + 0.04);
+    gain2.gain.setValueAtTime(0.05, now + 0.04);
     gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
     osc2.connect(gain2);
     gain2.connect(ctx.destination);
@@ -392,7 +391,7 @@ function playWoodCreakSound(loud = false) {
     osc.type = 'sawtooth';
     osc.frequency.setValueAtTime(loud ? 160 : 210, now);
     osc.frequency.linearRampToValueAtTime(loud ? 95 : 175, now + 0.22);
-    gain.gain.setValueAtTime(loud ? 0.12 : 0.055, now);
+    gain.gain.setValueAtTime(loud ? 0.14 : 0.06, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -410,7 +409,7 @@ function playSilverClinkSound(loud = false) {
       const gain = ctx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, now + i * 0.05);
-      gain.gain.setValueAtTime(loud ? 0.1 : 0.045, now + i * 0.05);
+      gain.gain.setValueAtTime(loud ? 0.11 : 0.05, now + i * 0.05);
       gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.22);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -429,7 +428,7 @@ function playPorcelainChimeSound(loud = false) {
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(loud ? 520 : 880, now);
     osc.frequency.exponentialRampToValueAtTime(loud ? 180 : 660, now + 0.28);
-    gain.gain.setValueAtTime(loud ? 0.12 : 0.045, now);
+    gain.gain.setValueAtTime(loud ? 0.14 : 0.05, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -484,7 +483,7 @@ function playCaughtSting() {
       const gain = ctx.createGain();
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.setValueAtTime(0.16, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -595,7 +594,7 @@ function stopPanicTimer() {
 function triggerPostCatchPanic() {
   stopPanicTimer();
   isPanicking = true;
-  breathsNeeded = Math.min(3, 2 + Math.floor(caughtCount / 2)); // 2-3 breaths max
+  breathsNeeded = Math.min(5, 2 + caughtCount);
   panicTimeLeft = PANIC_PASSOUT_LIMIT;
 
   worldLayer.classList.add('panic-blur');
@@ -654,7 +653,7 @@ function performSteadyBreath() {
   if (!isPanicking) return;
   playBreathSound();
   breathsNeeded--;
-  panicTimeLeft = Math.min(PANIC_PASSOUT_LIMIT, panicTimeLeft + 1.8);
+  panicTimeLeft = Math.min(PANIC_PASSOUT_LIMIT, panicTimeLeft + 1.1);
 
   if (breathsNeeded <= 0) {
     clearPanicState();
@@ -670,7 +669,7 @@ function performSteadyBreath() {
   }
 }
 
-// --- NOISE METER ---
+// --- NOISE METER (LESS SENSITIVE: SLOWER SPIKE, FASTER COOL-DOWN) ---
 function syncNoiseUI() {
   const clamped = Math.max(0, Math.min(100, noiseLevel));
   noiseBarFill.style.width = clamped + '%';
@@ -679,18 +678,17 @@ function syncNoiseUI() {
 
 function addNoise(amount, reasonText, rippleText = null) {
   if (libraryExitTriggered) return;
-  // Much gentler multipliers so noise never snowballs uncontrollably
-  const mult = (isKingSus ? 1.12 : 1.0) * (1 + Math.min(caughtCount, 3) * 0.06);
+  const mult = (isKingSus ? 1.12 : 1.0) * (1 + Math.min(caughtCount, 3) * 0.05);
   noiseLevel = Math.min(100, noiseLevel + amount * mult);
   syncNoiseUI();
 
   if (rippleText) {
-    spawnNoisePop(rippleText, amount >= 16);
+    spawnNoisePop(rippleText, amount >= 20);
   }
-  if (amount >= 10) showEmote('!', 1200);
+  if (amount >= 14) showEmote('!', 1200);
 
   if (noiseLevel >= 100 && patrolState === 'idle') {
-    noiseLevel = 45; // Drops well below danger threshold once the check triggers
+    noiseLevel = 45;
     syncNoiseUI();
     closeObstacleModal();
     startGuardCheck(
@@ -702,11 +700,10 @@ function addNoise(amount, reasonText, rippleText = null) {
   }
 }
 
-// Faster passive noise cooldown so standing still lets the meter settle quickly
 setInterval(() => {
   if (libraryExitTriggered || patrolState !== 'idle') return;
   if (noiseLevel > 0) {
-    noiseLevel = Math.max(0, noiseLevel - 2.4);
+    noiseLevel = Math.max(0, noiseLevel - 2.6);
     syncNoiseUI();
   }
 }, 250);
@@ -754,7 +751,7 @@ function getNearbyLibrarySpot() {
   return librarySpots.find((spot) => {
     if (spot.done) return false;
     const sx = getLibrarySpotX(spot);
-    return Math.abs(pX - sx) < 140 && Math.abs(pY - spot.y) < 125;
+    return Math.abs(pX - sx) < 130 && Math.abs(pY - spot.y) < 120;
   });
 }
 
@@ -814,11 +811,10 @@ function syncChambersVisuals() {
   }
 }
 
-function updateKingSightlineSweep(locked, dt = 1) {
+function updateKingSightlineSweep(locked) {
   if (currentArea !== 'chambers' || !kingSightlineBeam) return;
   if (!locked) {
-    // Frame-rate normalized & gentler sweep speed
-    sightlinePosPct += sightlineDir * 0.42 * dt;
+    sightlinePosPct += sightlineDir * 0.72;
     if (sightlinePosPct >= 76) {
       sightlinePosPct = 76;
       sightlineDir = -1;
@@ -844,7 +840,7 @@ function updateKingSightlineSweep(locked, dt = 1) {
     princessCenterX <= beamEnd
   ) {
     const now = performance.now();
-    if (now - lastSightlineHitAt > 1450) {
+    if (now - lastSightlineHitAt > 1400) {
       lastSightlineHitAt = now;
       playWoodCreakSound(true);
       addNoise(
@@ -903,7 +899,7 @@ function setHidingState(nextHidden) {
   princess.classList.toggle('hidden-in-shadows', isHiding);
 }
 
-// --- OBSTACLE & CHAMBER PUZZLE CHALLENGES ---
+// --- OBSTACLE & CHAMBER PUZZLE CHALLENGES (ORIGINAL) ---
 function clearMiniGameTimer() {
   if (activeMiniGameTimer) {
     clearInterval(activeMiniGameTimer);
@@ -922,11 +918,11 @@ closeTaskBtn.addEventListener('click', () => {
     const skipped = activeObstacle;
     closeObstacleModal();
     playWoodCreakSound(true);
-    addNoise(16, '"A sharp sound echoed through the wing! Guards, check right there!"', 'CLATTER!');
+    addNoise(36, '"A sharp sound echoed through the wing! Guards, check right there!"', 'CLATTER!');
     if (patrolState === 'idle') {
       queueMonologue([
         {
-          text: `Messy... I rushed past the ${skipped.name} and made a bit too much noise.`,
+          text: `Messy... I rushed past the ${skipped.name} and made way too much noise.`,
           emote: '!'
         }
       ]);
@@ -975,11 +971,11 @@ function openObstacleModal(obs) {
           btn.classList.add('done');
           playWoodCreakSound(false);
           step++;
-          addNoise(4, null, 'soft step...');
+          addNoise(8, null, 'soft step...');
           if (step > 3) completeObstacle(obs);
         } else {
           playWoodCreakSound(true);
-          addNoise(18, '"CREAK!! Heavy timber groaned in the west corridor! Knights, check there!"', 'CREAK!!');
+          addNoise(46, '"CREAK!! Heavy timber groaned in the west corridor! Knights, check there!"', 'CREAK!!');
         }
       });
     });
@@ -1004,22 +1000,22 @@ function openObstacleModal(obs) {
     const steadyBtn = document.getElementById('steady-cart-btn');
 
     activeMiniGameTimer = setInterval(() => {
-      pos += dir * 2.4; // Slower, smoother slider
+      pos += dir * 4.2;
       if (pos >= 92) { pos = 92; dir = -1; }
       if (pos <= 2) { pos = 2; dir = 1; }
       if (marker) marker.style.left = pos + '%';
     }, 35);
 
     steadyBtn.addEventListener('click', () => {
-      if (pos >= 24 && pos <= 76) { // Wider sweet spot
+      if (pos >= 34 && pos <= 66) {
         steadied++;
         playSilverClinkSound(false);
-        addNoise(4, null, 'tink...');
+        addNoise(7, null, 'tink...');
         if (progressEl) progressEl.textContent = `Steady Count: ${steadied} / 2`;
         if (steadied >= 2) completeObstacle(obs);
       } else {
         playSilverClinkSound(true);
-        addNoise(18, '"Clink-clatter!! Silverware rattled near the corridor! Knights, go look!"', 'CLATTER!!');
+        addNoise(44, '"Clink-clatter!! Silverware rattled near the corridor! Knights, go look!"', 'CLATTER!!');
       }
     });
   } else if (obs.id === 'moon_vases') {
@@ -1040,14 +1036,14 @@ function openObstacleModal(obs) {
     quietBtn.addEventListener('click', () => {
       quietMoves++;
       playPorcelainChimeSound(false);
-      addNoise(4, null, 'hush...');
+      addNoise(8, null, 'hush...');
       if (statusEl) statusEl.textContent = `Quiet Steps: ${quietMoves} / 2`;
       if (quietMoves >= 2) completeObstacle(obs);
     });
 
     rushBtn.addEventListener('click', () => {
       playPorcelainChimeSound(true);
-      addNoise(20, '"Crash!! Porcelain nearly toppled by the arch! Knights, check right now!"', 'CLANG!!');
+      addNoise(50, '"Crash!! Porcelain nearly toppled by the arch! Knights, check right now!"', 'CLANG!!');
     });
   } else if (obs.id === 'hearth_embers') {
     taskTitle.textContent = 'By the Hearth: Popping Embers';
@@ -1070,22 +1066,22 @@ function openObstacleModal(obs) {
     const steadyBtn = document.getElementById('hearth-steady-btn');
 
     activeMiniGameTimer = setInterval(() => {
-      pos += dir * 2.8; // Slower, smoother slider
+      pos += dir * 5.2;
       if (pos >= 92) { pos = 92; dir = -1; }
       if (pos <= 2) { pos = 2; dir = 1; }
       if (marker) marker.style.left = pos + '%';
-    }, 35);
+    }, 32);
 
     steadyBtn.addEventListener('click', () => {
-      if (pos >= 24 && pos <= 76) { // Wider sweet spot
+      if (pos >= 34 && pos <= 66) {
         steadied++;
         playPorcelainChimeSound(false);
-        addNoise(4, null, 'hush...');
+        addNoise(8, null, 'hush...');
         if (progressEl) progressEl.textContent = `Steady Steps: ${steadied} / 2`;
         if (steadied >= 2) completeObstacle(obs);
       } else {
         playWoodCreakSound(true);
-        addNoise(18, '"POP-CRACK!! Embers flared by the hearth! Knights, check the chambers!"', 'POP!!');
+        addNoise(48, '"POP-CRACK!! Embers flared by the hearth! Knights, check the chambers!"', 'POP!!');
       }
     });
   } else if (obs.id === 'chamber_cipher') {
@@ -1106,11 +1102,11 @@ function openObstacleModal(obs) {
           btn.classList.add('done');
           playSilverClinkSound(false);
           step++;
-          addNoise(4, null, 'click...');
+          addNoise(7, null, 'click...');
           if (step > 3) completeObstacle(obs);
         } else {
           playSilverClinkSound(true);
-          addNoise(18, '"Iron latch rattled in the chambers! Knights, investigate right now!"', 'RATTLE!!');
+          addNoise(48, '"Iron latch rattled in the chambers! Knights, investigate right now!"', 'RATTLE!!');
         }
       });
     });
@@ -1132,14 +1128,14 @@ function openObstacleModal(obs) {
     quietBtn.addEventListener('click', () => {
       quietMoves++;
       playWoodCreakSound(false);
-      addNoise(4, null, 'soft...');
+      addNoise(8, null, 'soft...');
       if (statusEl) statusEl.textContent = `Quiet Steps: ${quietMoves} / 2`;
       if (quietMoves >= 2) completeObstacle(obs);
     });
 
     rushBtn.addEventListener('click', () => {
       playWoodCreakSound(true);
-      addNoise(20, '"Loud thud on the chamber planks! Knights, check the side chambers!"', 'THUD!!');
+      addNoise(52, '"Loud thud on the chamber planks! Knights, check the side chambers!"', 'THUD!!');
     });
   }
 }
@@ -1166,14 +1162,13 @@ function startGuardCheck(customCallout = null) {
   torchSweep.classList.add('active');
   showEmote('!', 1600);
 
-  // Give plenty of reaction time to press [E] to hide
-  const stepGap = isKingSus || currentArea === 'chambers' ? 540 : 650;
+  const stepGap = isKingSus || currentArea === 'chambers' ? 370 : 480;
   triggerFootstepPulse();
   patrolTimers.push(setTimeout(triggerFootstepPulse, stepGap));
   patrolTimers.push(setTimeout(triggerFootstepPulse, stepGap * 2));
   patrolTimers.push(setTimeout(triggerFootstepPulse, stepGap * 3));
 
-  const checkDelay = stepGap * 3 + 350;
+  const checkDelay = stepGap * 3 + 250;
   patrolTimers.push(setTimeout(() => {
     if (patrolState !== 'approaching') return;
     patrolState = 'checking';
@@ -1190,19 +1185,22 @@ function startGuardCheck(customCallout = null) {
   patrolTimers.push(setTimeout(() => {
     if (patrolState !== 'checking') return;
     guardShadowWrap.classList.add('looking-in');
-  }, checkDelay + 550));
+  }, checkDelay + 420));
 
   patrolTimers.push(setTimeout(() => {
     if (patrolState !== 'checking' || caughtTriggeredThisCheck) return;
     guardShadowWrap.classList.add('deep-scan');
-    // Hiding with [E] now reliably protects you
-    if (!isHiding) {
+    if (!isHiding || noiseLevel >= 78) {
       caughtTriggeredThisCheck = true;
-      triggerCaughtEncounter(caughtEncounter.scold);
+      triggerCaughtEncounter(
+        !isHiding
+          ? caughtEncounter.scold
+          : '"Your Highness? I heard silk rustling in the dark—pray let me see who is there."'
+      );
       return;
     }
     patrolText.textContent = 'Holding my breath in the dark...';
-  }, checkDelay + 1300));
+  }, checkDelay + 1050));
 
   patrolTimers.push(setTimeout(() => {
     if (patrolState !== 'checking' || caughtTriggeredThisCheck) return;
@@ -1226,7 +1224,7 @@ function startGuardCheck(customCallout = null) {
     dialogueChoices.classList.add('hidden');
     cardFooter.classList.remove('hidden');
     cardFooter.textContent = '[Space / E / Click] Continue';
-  }, checkDelay + 2500));
+  }, checkDelay + 2400));
 }
 
 function triggerCaughtEncounter(scoldMessage = caughtEncounter.scold) {
@@ -1234,7 +1232,7 @@ function triggerCaughtEncounter(scoldMessage = caughtEncounter.scold) {
   closeObstacleModal();
   closeWingMap();
   caughtCount++;
-  noiseLevel = Math.min(80, noiseLevel + 15);
+  noiseLevel = Math.min(100, noiseLevel + 30);
   syncNoiseUI();
   patrolState = 'scolding';
   pendingOutcome = null;
@@ -1301,7 +1299,7 @@ function finishGuardCheck() {
   setHidingState(false);
 
   if (outcome === 'reset_area') {
-    noiseLevel = 35;
+    noiseLevel = 55;
     syncNoiseUI();
     if (currentArea === 'library') {
       setArea('library', Math.round(window.innerWidth * 0.72), 560);
@@ -1320,8 +1318,6 @@ function finishGuardCheck() {
       }
     ]);
   } else if (outcome === 'sus_panic') {
-    noiseLevel = 30;
-    syncNoiseUI();
     triggerPostCatchPanic();
     queueMonologue([
       {
@@ -1496,18 +1492,12 @@ window.addEventListener('keyup', (e) => {
 
 window.addEventListener('resize', renderLibrarySpots);
 
-// --- MAIN LOOP (DELTA-TIME NORMALIZED FOR ALL REFRESH RATES) ---
+// --- MAIN LOOP ---
 let lastStepSoundAt = 0;
-let lastFrameTime = performance.now();
 
-function gameLoop(now = performance.now()) {
-  // Normalize to 60fps (16.67ms per frame) and clamp spikes when switching tabs
-  const rawDt = (now - lastFrameTime) / 16.6667;
-  const dt = Math.min(Math.max(rawDt, 0.25), 2.5);
-  lastFrameTime = now;
-
+function gameLoop() {
   let pMoving = false;
-  const activeSpeed = getCurrentMovementSpeed() * dt;
+  const activeSpeed = getCurrentMovementSpeed();
   const locked =
     libraryExitTriggered ||
     isMonologueActive ||
@@ -1543,24 +1533,24 @@ function gameLoop(now = performance.now()) {
     }
 
     if (pMoving) {
-      // Much lighter walking noise so normal movement doesn't constantly trigger patrols
-      const baseWalkNoise =
+      const moveNoise =
         currentArea === 'chambers'
-          ? 0.18
+          ? 0.16
           : currentArea === 'hallway'
-            ? 0.14
+            ? 0.13
             : currentArea === 'library'
-              ? 0.15
+              ? 0.14
               : 0.05;
       addNoise(
-        baseWalkNoise * dt,
+        moveNoise,
         null,
         currentArea === 'hallway' || currentArea === 'chambers' || currentArea === 'library'
           ? 'tap...'
           : null
       );
 
-      if (now - lastStepSoundAt > 280) {
+      const now = performance.now();
+      if (now - lastStepSoundAt > 260) {
         lastStepSoundAt = now;
         playSoftStepSound();
       }
@@ -1570,7 +1560,7 @@ function gameLoop(now = performance.now()) {
   if (pY < 480) pY = 480;
   if (pY > window.innerHeight - 110) pY = window.innerHeight - 110;
 
-  updateKingSightlineSweep(locked, dt);
+  updateKingSightlineSweep(locked);
 
   const nearObs = getNearbyObstacle();
   if (
@@ -1802,4 +1792,4 @@ queueMonologue([
   }
 ]);
 
-requestAnimationFrame(gameLoop);
+gameLoop();
